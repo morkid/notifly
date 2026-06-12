@@ -2,9 +2,9 @@
   <h1>notifly</h1>
   <p><strong>Universal push notification library for Go</strong> — one interface, multiple providers.</p>
   <p>
-    <img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="100% coverage">
-    <img src="https://img.shields.io/badge/Go-1.25-blue" alt="Go 1.25">
-    <img src="https://img.shields.io/badge/providers-Firebase%20%7C%20OneSignal%20%7C%20SNS%20%7C%20Pusher%20%7C%20Knock-orange" alt="Firebase | OneSignal | SNS | Pusher | Knock">
+    <a href="https://github.com/morkid/notifly/actions/workflows/ci.yml" title="Code Coverage"><img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="100% coverage"></a>
+    <a href="https://github.com/morkid/notifly" title="Go version"><img src="https://img.shields.io/badge/Go-1.25-blue" alt="Go 1.25"></a>
+    <a href="https://github.com/morkid/notifly" title="Providers"><img src="https://img.shields.io/badge/providers-5-orange" alt="Firebase | OneSignal | SNS | Pusher | Knock"></a>
   </p>
 </div>
 

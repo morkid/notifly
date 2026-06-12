@@ -17,6 +17,7 @@ This library is designed to be **simple**, **lightweight**, and **fully tested**
 | **🧪 100% test coverage** | Confidence that every provider works correctly without real API credentials or network access | Every new provider must achieve 100% line coverage using only mocks and fake transports |
 | **🔌 Provider-agnostic** | Same code works with any provider | Never expose provider-specific types in the public interface |
 | **🔄 Thread-safe by default** | Safe for concurrent use in production | Every provider must use `sync.RWMutex` for subscriber management |
+| **🔒 No CGO** | Pure Go builds on every platform without a C compiler | All dependencies must be pure Go; no `import "C"` or C libraries |
 
 ---
 
@@ -233,6 +234,7 @@ Your new provider must not reduce the overall coverage below **100%**.
 | Use `interface{}` / `any` where a concrete type works | Prefer type safety |
 | Add global state or init-time side effects | Keep providers stateless until `Initialize()` |
 | Introduce reflection | It hurts readability and testability |
+| Use CGO or depend on C libraries | Breaks cross-compilation and portability — the library must build with `CGO_ENABLED=0` |
 | Make the library opinionated about application structure | Notifly sends notifications, nothing more |
 
 ---
@@ -252,6 +254,7 @@ Before submitting your PR, go through this checklist:
 - [ ] No `//nolint` comments or skipped lints
 - [ ] My provider is registered in `push_notification.go`'s `init()` function
 - [ ] The provider is added to the supported providers table in `README.md`
+- [ ] `CGO_ENABLED=0 go build ./...` succeeds with no errors
 
 ---
 
