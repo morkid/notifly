@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    name: Enforce contribution rules
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.25'
+          cache: true
+
+      - name: Check module tidiness
+        run: |
+          go mod tidy
+          if ! git diff --exit-code -- go.mod go.sum; then
+            echo "❌ go.mod or go.sum is not tidy. Run 'go mod tidy' and commit the changes."
+            exit 1
+          fi
+          echo "✅ go.mod and go.sum are tidy"
+
+      - name: Build
+        run: |
+          go build ./...
+          echo "✅ Project compiles successfully"
+
+      - name: Static analysis
+        run: |
+          go vet ./...
+          echo "✅ go vet passes with no warnings"
+
+      - name: Run tests with coverage
+        run: |
+          go test -coverprofile=coverage.out -covermode=atomic -count=1 ./...
+          echo "✅ All tests pass"
+
+      - name: Verify 100% coverage
+        run: |
+          COVERAGE=$(go tool cover -func=coverage.out | grep total: | awk '{print $3}' | sed 's/%//')
+          echo "Coverage: ${COVERAGE}%"
+          if [ "$COVERAGE" != "100.0" ]; then
+            echo "❌ Coverage is ${COVERAGE}%, but 100.0% is required. See CONTRIBUTING.md for guidance."
+            echo ""
+            echo "Uncovered functions:"
+            go tool cover -func=coverage.out | grep -v '100.0%'
+            exit 1
+          fi
+          echo "✅ 100% test coverage maintained"

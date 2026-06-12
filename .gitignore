@@ -1,0 +1,8 @@
+/*
+!.gitignore
+!.github/
+!*.go
+!go.mod
+!go.sum
+!*.md
+!LICENSE

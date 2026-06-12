@@ -1,0 +1,207 @@
+<div align="center">
+  <h1>notifly</h1>
+  <p><strong>Universal push notification library for Go</strong> — one interface, multiple providers.</p>
+  <p>
+    <img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="100% coverage">
+    <img src="https://img.shields.io/badge/Go-1.25-blue" alt="Go 1.25">
+    <img src="https://img.shields.io/badge/providers-Firebase%20%7C%20OneSignal%20%7C%20SNS%20%7C%20Pusher-orange" alt="Firebase | OneSignal | SNS | Pusher">
+  </p>
+</div>
+
+---
+
+## Why notifly?
+
+Most push notification libraries lock you into a single provider. **notifly** flips that: you write your notification logic once against a clean interface, and swap providers with a single string — no rewrites, no lock-in.
+
+```go
+// Firebase today...
+notif := notifly.New("firebase")
+
+// OneSignal tomorrow — same codebase, one word change
+notif := notifly.New("onesignal")
+```
+
+## ✨ Features
+
+- **🧩 Provider-agnostic** — Switch between Firebase, OneSignal, or any future provider without changing your application code
+- **📋 Minimal interface** — Just three methods: `Initialize`, `AddSubscriber`, `SendNotification`
+- **🔌 Extensible** — Register custom providers via `RegisterProvider()`
+- **📡 Broadcast support** — Pass `nil` subscribers to send to all registered devices
+- **🔄 Thread-safe** — Built with `sync.RWMutex` for concurrent subscriber management
+- **✅ 100% test coverage** — Both providers fully covered
+
+## 🚀 Quick Start
+
+### Installation
+
+```bash
+go get github.com/morkid/notifly
+```
+
+### Firebase
+
+```go
+import "github.com/morkid/notifly"
+
+notif := notifly.New("firebase")
+
+notif, err := notif.Initialize(notifly.Config{
+    "credentials_file": "/path/to/service-account-key.json",
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+notif.AddSubscriber("alice", "fcm-device-token-xxx")
+
+err = notif.SendNotification([]string{"alice"}, notifly.PushNotificationData{
+    Title: "Hello!",
+    Body:  map[string]any{"message": "You have a new message."},
+})
+```
+
+### OneSignal
+
+```go
+notif := notifly.New("onesignal")
+
+notif, err := notif.Initialize(notifly.Config{
+    "app_id":       "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx",
+    "rest_api_key": "os_xxxxxxxxxxxxxxxxxxxxxxxxx",
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+notif.AddSubscriber("bob", "onesignal-device-token-yyy")
+
+err = notif.SendNotification([]string{"bob"}, notifly.PushNotificationData{
+    Title: "Hello!",
+    Body:  map[string]any{"message": "You have a new message."},
+})
+```
+
+### Amazon SNS
+
+```go
+notif := notifly.New("sns")
+
+notif, err := notif.Initialize(notifly.Config{
+    "region":                   "us-east-1",
+    "platform_application_arn": "arn:aws:sns:us-east-1:123456789012:app/GCM/my-app",
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+notif.AddSubscriber("carol", "fcm-device-token-zzz")
+
+err = notif.SendNotification([]string{"carol"}, notifly.PushNotificationData{
+    Title: "Hello!",
+    Body:  map[string]any{"message": "You have a new message."},
+})
+```
+
+> **Note:** SNS credentials are resolved via the [default AWS credential chain](https://docs.aws.amazon.com/sdk-for-go/v2/developer-guide/configuring-sdk.html) — environment variables, `~/.aws/credentials`, or IAM roles. No need to pass them in config.
+
+### Pusher Beams
+
+```go
+notif := notifly.New("pusher")
+
+notif, err := notif.Initialize(notifly.Config{
+    "instance_id": "YOUR_INSTANCE_ID",
+    "secret_key":  "YOUR_SECRET_KEY",
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+notif.AddSubscriber("dave", "interest-dave")
+
+err = notif.SendNotification([]string{"dave"}, notifly.PushNotificationData{
+    Title: "Hello!",
+    Body:  map[string]any{"message": "You have a new message."},
+})
+```
+
+### Broadcast to all subscribers
+
+```go
+// Pass nil or an empty slice to broadcast
+err = notif.SendNotification(nil, notifly.PushNotificationData{
+    Title: "System Update",
+    Body:  map[string]any{"message": "Scheduled maintenance in 10 minutes."},
+})
+```
+
+## 📖 The Interface
+
+The library is built around a single, minimal contract:
+
+```go
+type PushNotificationInterface interface {
+    Initialize(config Config) (PushNotificationInterface, error)
+    AddSubscriber(name string, data any) error
+    SendNotification(subscribers []string, data PushNotificationData) error
+}
+```
+
+| Method               | Purpose                                      |
+| -------------------- | -------------------------------------------- |
+| `Initialize`       | Set up the provider with credentials/config  |
+| `AddSubscriber`    | Register a device by name and token          |
+| `SendNotification` | Send a push to one, many, or all subscribers |
+
+`PushNotificationData` carries the notification payload:
+
+```go
+type PushNotificationData struct {
+    Title string         `json:"title"`
+    Body  map[string]any `json:"body"`   // must include a "message" key
+    Date  time.Time      `json:"date"`
+}
+```
+
+## 🔌 Using an External Provider
+
+Don't see your provider in the built-in list? Use any Go package that implements `PushNotificationInterface`:
+
+```go
+import (
+    "github.com/morkid/notifly"
+    "github.com/someone/myprovider"
+)
+
+notifly.RegisterProvider("myprovider", myprovider.New)
+notif := notifly.New("myprovider")
+```
+
+That's it, no fork required. Built-in providers (Firebase, OneSignal, etc.) are pre-registered, but external ones are registered explicitly by you.
+
+> Want to build your own provider? See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide.
+
+## ✅ Supported Providers
+
+| Provider     | Status | Go SDK      |
+| ------------ | ------ | ----------- |
+| Firebase     | ✅     | Official    |
+| OneSignal    | ✅     | Official    |
+| Amazon SNS   | ✅     | Official    |
+| Pusher Beams | ✅     | Official    |
+| Yours?       | ✨     | [PR welcome](CONTRIBUTING.md) |
+
+> 💡 Want to help? PRs are welcome! Check [CONTRIBUTING.md](CONTRIBUTING.md) and feel free to submit a new provider.
+
+## 🧪 Test Coverage
+
+| Package     | Coverage       |
+| ----------- | -------------- |
+| `notifly` | **100%** |
+
+---
+
+<div align="center">
+  <sub>Built with Go · <a href="LICENSE">MIT License</a></sub>
+</div>
