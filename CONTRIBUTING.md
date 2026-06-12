@@ -283,6 +283,61 @@ All PRs are reviewed for:
 
 ---
 
+## 📝 Commit Message Convention
+
+This project follows **Conventional Commits** — a lightweight convention for commit messages.
+
+### Format
+
+```
+<type>(<scope>): <description>
+```
+
+### Type
+
+| Type       | When to Use                                | Example                                                       |
+|------------|--------------------------------------------|---------------------------------------------------------------|
+| `feat`     | A new feature (provider, method, etc.)     | `feat(pusher): add Pusher Beams provider`                  |
+| `fix`      | A bug fix                                  | `fix(sns): fix deadlock in getOrCreateEndpoint`            |
+| `docs`     | Documentation changes only                 | `docs: add contributing guide for conventional commits`    |
+| `refactor` | Code change that neither fixes nor adds    | `refactor: rename package lib to notifly`                  |
+| `test`     | Adding or updating tests                   | `test(firebase): add missing coverage for init error`      |
+| `chore`    | Maintenance tasks, deps, config            | `chore: setup GitHub CI workflow`                          |
+| `ci`       | CI/CD configuration changes               | `ci: enforce 100% coverage check`                          |
+| `perf`     | Performance improvements                   | `perf: cache endpoint ARN to reduce API calls`             |
+
+### Scope (optional)
+
+The scope indicates which provider or area the change affects:
+
+- `firebase`, `onesignal`, `sns`, `pusher` — for provider-specific changes
+- `core` — for changes to the interface, factory, or shared code
+- `ci` — for workflow changes
+
+### Examples for this project
+
+```
+feat(sns): add Amazon SNS provider
+   
+fix(pusher): handle empty subscriber list without API call
+
+docs: update README with Pusher Beams quick start
+
+refactor(core): consolidate duplicate send loops in SNS provider
+
+test(onesignal): verify error wrapping in SendNotification
+
+ci: run tests and enforce 100% coverage on PR
+```
+
+### Why
+
+- **Changelog generation**: Tools like `git-cliff` can auto-generate `CHANGELOG.md` from commit messages
+- **Semantic versioning**: `feat` → minor bump, `fix` → patch bump, breaking changes → major bump
+- **Git log readability**: `git log --oneline` becomes a clean changelog at a glance
+
+---
+
 ## 💬 Questions?
 
 Open an issue or start a discussion. Let's keep notifly simple, small, and 100% covered.
