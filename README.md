@@ -4,7 +4,7 @@
   <p>
     <img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="100% coverage">
     <img src="https://img.shields.io/badge/Go-1.25-blue" alt="Go 1.25">
-    <img src="https://img.shields.io/badge/providers-Firebase%20%7C%20OneSignal%20%7C%20SNS%20%7C%20Pusher-orange" alt="Firebase | OneSignal | SNS | Pusher">
+    <img src="https://img.shields.io/badge/providers-Firebase%20%7C%20OneSignal%20%7C%20SNS%20%7C%20Pusher%20%7C%20Knock-orange" alt="Firebase | OneSignal | SNS | Pusher | Knock">
   </p>
 </div>
 
@@ -126,6 +126,29 @@ err = notif.SendNotification([]string{"dave"}, notifly.PushNotificationData{
 })
 ```
 
+### Knock
+
+```go
+notif := notifly.New("knock")
+
+notif, err := notif.Initialize(notifly.Config{
+    "api_key":      "sk-xxx",
+    "workflow_key": "my-workflow-slug",
+})
+if err != nil {
+    log.Fatal(err)
+}
+
+notif.AddSubscriber("eve", "user-id-456")
+
+err = notif.SendNotification([]string{"eve"}, notifly.PushNotificationData{
+    Title: "Hello!",
+    Body:  map[string]any{"message": "You have a new message."},
+})
+```
+
+> **Note:** Knock uses **workflows** — you define notification templates in the Knock dashboard, and notifly triggers them with recipient IDs and data payload.
+
 ### Broadcast to all subscribers
 
 ```go
@@ -190,6 +213,7 @@ That's it, no fork required. Built-in providers (Firebase, OneSignal, etc.) are 
 | OneSignal    | ✅     | Official    |
 | Amazon SNS   | ✅     | Official    |
 | Pusher Beams | ✅     | Official    |
+| Knock        | ✅     | Official    |
 | Yours?       | ✨     | [PR welcome](CONTRIBUTING.md) |
 
 > 💡 Want to help? PRs are welcome! Check [CONTRIBUTING.md](CONTRIBUTING.md) and feel free to submit a new provider.

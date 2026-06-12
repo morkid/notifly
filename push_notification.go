@@ -34,6 +34,7 @@ func init() {
 	RegisterProvider("onesignal", NewOneSignal)
 	RegisterProvider("sns", NewSNS)
 	RegisterProvider("pusher", NewPusher)
+	RegisterProvider("knock", NewKnock)
 }
 
 // New creates a new push notification instance based on the provider
