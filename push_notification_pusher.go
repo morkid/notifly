@@ -10,7 +10,7 @@ import (
 // pusherClient is the interface for Pusher Beams API operations.
 // This abstraction enables unit testing with mocks.
 type pusherClient interface {
-	PublishToInterests(interests []string, request map[string]interface{}) (string, error)
+	PublishToInterests(interests []string, request map[string]any) (string, error)
 }
 
 type pusherInitializer func(config Config) (pusherClient, error)
@@ -20,7 +20,7 @@ type realPusherClient struct {
 	client pushnotifications.PushNotifications
 }
 
-func (c *realPusherClient) PublishToInterests(interests []string, request map[string]interface{}) (string, error) {
+func (c *realPusherClient) PublishToInterests(interests []string, request map[string]any) (string, error) {
 	return c.client.PublishToInterests(interests, request)
 }
 
@@ -57,6 +57,11 @@ type pushNotificationPusher struct {
 	instanceID  string
 	subscribers map[string]string // name -> interest name (same as name)
 	initializer pusherInitializer
+}
+
+// Provider returns the provider name for this implementation
+func (p *pushNotificationPusher) Provider() string {
+	return "pusher"
 }
 
 // NewPusher creates a new pushNotificationPusher instance
@@ -101,24 +106,21 @@ func (p *pushNotificationPusher) SendNotification(subscribers []string, data Pus
 		return fmt.Errorf("Pusher Beams client not initialized, call Initialize first")
 	}
 
-	if len(data.Body) == 0 {
-		return fmt.Errorf("notification body is empty")
-	}
-
-	message, ok := data.Body["message"].(string)
-	if !ok || message == "" {
+	if data.Body.Message == "" {
 		return fmt.Errorf("notification body must contain a non-empty 'message' field")
 	}
 
+	message := data.Body.Message
+
 	// Build the FCM publish body
-	bodyData := make(map[string]interface{})
-	for k, v := range data.Body {
+	bodyData := make(map[string]any)
+	for k, v := range data.Body.Data {
 		bodyData[k] = v
 	}
 
-	publishBody := map[string]interface{}{
-		"fcm": map[string]interface{}{
-			"notification": map[string]interface{}{
+	publishBody := map[string]any{
+		"fcm": map[string]any{
+			"notification": map[string]any{
 				"title": data.Title,
 				"body":  message,
 			},

@@ -12,7 +12,7 @@ This library is designed to be **simple**, **lightweight**, and **fully tested**
 
 | Principle | Why It Matters | Rule of Thumb |
 |-----------|---------------|---------------|
-| **🧩 Minimal interface** | Users learn it once, use it everywhere | The `PushNotificationInterface` must never change without a major version bump |
+| **🧩 Minimal interface** | Users learn it once, use it everywhere | The `PushNotificationInterface` must never change without a major version bump (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
 | **📦 Zero runtime bloat** | No unnecessary dependencies or features | If a feature can be done outside the library, it should be |
 | **🧪 100% test coverage** | Confidence that every provider works correctly without real API credentials or network access | Every new provider must achieve 100% line coverage using only mocks and fake transports |
 | **🔌 Provider-agnostic** | Same code works with any provider | Never expose provider-specific types in the public interface |
@@ -96,6 +96,10 @@ func New<Name>() PushNotificationInterface {
 #### d. Interface methods
 
 ```go
+func (p *pushNotification<Name>) Provider() string {
+    return "<name>"
+}
+
 func (p *pushNotification<Name>) Initialize(config Config) (PushNotificationInterface, error) {
     client, apiKey, err := p.initializer(config)
     if err != nil {
@@ -121,14 +125,14 @@ func (p *pushNotification<Name>) SendNotification(subscribers []string, data Pus
     if p.client == nil {
         return fmt.Errorf("<Name> client not initialized, call Initialize first")
     }
-    if len(data.Body) == 0 {
-        return fmt.Errorf("notification body is empty")
-    }
-    message, ok := data.Body["message"].(string)
-    if !ok || message == "" {
+    if data.Body.Message == "" {
         return fmt.Errorf("notification body must contain a non-empty 'message' field")
     }
+    message := data.Body.Message
     // ... build SDK-specific notification object
+    for k, v := range data.Body.Data {
+        // ... pass custom data to provider
+    }
     // ... handle subscriber targeting vs broadcast
     // ... call p.client.Send(...)
 }
@@ -159,14 +163,15 @@ Create `push_notification_<name>_test.go`. You **must** cover these scenarios:
 | Test Case | What It Verifies |
 |-----------|-----------------|
 | `New<Name>` | Factory creates a valid instance with initialized subscribers and initializer |
+| `Provider` | Returns the correct provider name string |
 | `Initialize_MissingConfig` | Error when required config keys are missing |
 | `Initialize_InitializerError` | Error from the SDK client constructor is propagated |
 | `Initialize_Success` | Client, API key, and config values are stored correctly |
 | `AddSubscriber_InvalidDataType` | Error when `data` is not a string |
 | `AddSubscriber_Success` | Subscriber is stored and retrievable |
 | `SendNotification_NotInitialized` | Error when `Initialize` was not called |
-| `SendNotification_EmptyBody` | Error when `Body` is nil or empty |
-| `SendNotification_MissingMessageField` | Error when `Body` has no `"message"` key |
+| `SendNotification_EmptyMessage` | Error when `Message` is empty |
+| `SendNotification_MissingMessageField` | Error when `Message` is empty |
 | `SendNotification_AllSubscribersUnknown` | No API call made when no subscribers match |
 | `SendNotification_Success` | Correct notification object is sent via the client |
 | `SendNotification_APICallError` | Error from the API call is wrapped and propagated |
@@ -227,11 +232,11 @@ Your new provider must not reduce the overall coverage below **100%**.
 
 | ❌ Don't | ✅ Do Instead |
 |----------|--------------|
-| Add new public methods to `PushNotificationInterface` | Discuss in an issue first — this is a breaking change |
+| Add new public methods to `PushNotificationInterface` | Discuss in an issue first — this is a breaking change (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
 | Expose provider-specific types in public API | Keep everything behind the interface |
 | Add external dependencies beyond the provider SDK | vet each dependency carefully — this is a library |
 | Skip tests for "trivial" code paths | **Every** line must be covered |
-| Use `interface{}` / `any` where a concrete type works | Prefer type safety |
+| Use `interface{}` instead of `any` | Use `any` — it's the idiomatic Go 1.18+ alias for `interface{}` |
 | Add global state or init-time side effects | Keep providers stateless until `Initialize()` |
 | Introduce reflection | It hurts readability and testability |
 | Use CGO or depend on C libraries | Breaks cross-compilation and portability — the library must build with `CGO_ENABLED=0` |
@@ -243,7 +248,7 @@ Your new provider must not reduce the overall coverage below **100%**.
 
 Before submitting your PR, go through this checklist:
 
-- [ ] My provider implements only the 3-method interface — no extra public methods
+- [ ] My provider implements only the 4-method interface — no extra public methods (`Provider`, `Initialize`, `AddSubscriber`, `SendNotification`)
 - [ ] All exported types and functions have Go doc comments
 - [ ] The SDK client is wrapped behind an interface for testability
 - [ ] The SDK constructor is a package-level `var` (overridable in tests)

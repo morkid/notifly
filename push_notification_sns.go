@@ -72,6 +72,11 @@ type pushNotificationSNS struct {
 	initializer     snsInitializer
 }
 
+// Provider returns the provider name for this implementation
+func (p *pushNotificationSNS) Provider() string {
+	return "sns"
+}
+
 // NewSNS creates a new pushNotificationSNS instance
 func NewSNS() PushNotificationInterface {
 	return &pushNotificationSNS{
@@ -115,23 +120,20 @@ func (p *pushNotificationSNS) SendNotification(subscribers []string, data PushNo
 		return fmt.Errorf("SNS client not initialized, call Initialize first")
 	}
 
-	if len(data.Body) == 0 {
-		return fmt.Errorf("notification body is empty")
-	}
-
-	message, ok := data.Body["message"].(string)
-	if !ok || message == "" {
+	if data.Body.Message == "" {
 		return fmt.Errorf("notification body must contain a non-empty 'message' field")
 	}
 
+	message := data.Body.Message
+
 	// Build the GCM payload (FCM format)
-	gcmData := make(map[string]interface{})
-	for k, v := range data.Body {
+	gcmData := make(map[string]any)
+	for k, v := range data.Body.Data {
 		gcmData[k] = v
 	}
 
-	gcmPayload := map[string]interface{}{
-		"notification": map[string]interface{}{
+	gcmPayload := map[string]any{
+		"notification": map[string]any{
 			"title": data.Title,
 			"body":  message,
 		},

@@ -44,6 +44,13 @@ func newTestKnock() *pushNotificationKnock {
 	}
 }
 
+func TestKnockProvider(t *testing.T) {
+	pn := New("knock")
+	if pn.Provider() != "knock" {
+		t.Errorf("expected provider 'knock', got: %s", pn.Provider())
+	}
+}
+
 func TestNewKnock(t *testing.T) {
 	pn := New("knock").(*pushNotificationKnock)
 	if pn == nil {
@@ -154,20 +161,20 @@ func TestKnockSendNotification_NotInitialized(t *testing.T) {
 	}
 }
 
-func TestKnockSendNotification_EmptyBody(t *testing.T) {
+func TestKnockSendNotification_EmptyMessage(t *testing.T) {
 	pn := newTestKnock()
 	pn.client = &mockKnockClient{}
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  nil,
+		Body:  NotifBody{},
 		Date:  time.Now(),
 	})
 	if err == nil {
-		t.Fatal("expected error for empty/nil body")
+		t.Fatal("expected error for empty message")
 	}
-	if err.Error() != "notification body is empty" {
-		t.Errorf("expected 'notification body is empty', got: %v", err)
+	if err.Error() != "notification body must contain a non-empty 'message' field" {
+		t.Errorf("expected correct error message, got: %v", err)
 	}
 }
 
@@ -177,7 +184,7 @@ func TestKnockSendNotification_MissingMessageField(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"other": "value"},
+		Body:  NotifBody{Data: map[string]any{"other": "value"}},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -197,7 +204,7 @@ func TestKnockSendNotification_SkipUnknownSubscriber(t *testing.T) {
 	// Only unknown subscribers — no API call should be made
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -225,7 +232,7 @@ func TestKnockSendNotification_Success(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test Title",
-		Body:  map[string]any{"message": "Hello World", "key1": "value1"},
+		Body:  NotifBody{Message: "Hello World", Data: map[string]any{"key1": "value1"}},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -279,7 +286,7 @@ func TestKnockSendNotification_APICallError(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -301,7 +308,7 @@ func TestKnockSendNotification_Broadcast(t *testing.T) {
 
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Broadcast Hello"},
+		Body:  NotifBody{Message: "Broadcast Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -327,7 +334,7 @@ func TestKnockSendNotification_BroadcastNoSubscribers(t *testing.T) {
 	// Broadcast with no subscribers — should be a no-op
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -412,7 +419,7 @@ func TestKnockSendNotification_WithTitle(t *testing.T) {
 	// Send with empty title — should not set "title" key in data
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -471,7 +478,7 @@ func TestRealKnockClient_Trigger(t *testing.T) {
 		"test-workflow",
 		knock.WorkflowTriggerParams{
 			Recipients: knock.F([]knock.RecipientRequestUnionParam{shared.UnionString("user-1")}),
-			Data:       knock.F(map[string]interface{}{"message": "Hello"}),
+			Data:       knock.F(map[string]any{"message": "Hello"}),
 		},
 	)
 	if err != nil {
@@ -503,7 +510,7 @@ func TestRealKnockClient_Trigger_Error(t *testing.T) {
 		"test-workflow",
 		knock.WorkflowTriggerParams{
 			Recipients: knock.F([]knock.RecipientRequestUnionParam{shared.UnionString("user-1")}),
-			Data:       knock.F(map[string]interface{}{"message": "Hello"}),
+			Data:       knock.F(map[string]any{"message": "Hello"}),
 		},
 	)
 	if err == nil {

@@ -64,6 +64,11 @@ type pushNotificationOneSignal struct {
 	initializer onesignalInitializer
 }
 
+// Provider returns the provider name for this implementation
+func (p *pushNotificationOneSignal) Provider() string {
+	return "onesignal"
+}
+
 // NewOneSignal creates a new pushNotificationOneSignal instance
 func NewOneSignal() PushNotificationInterface {
 	return &pushNotificationOneSignal{
@@ -107,14 +112,11 @@ func (p *pushNotificationOneSignal) SendNotification(subscribers []string, data 
 		return fmt.Errorf("OneSignal client not initialized, call Initialize first")
 	}
 
-	if len(data.Body) == 0 {
-		return fmt.Errorf("notification body is empty")
-	}
-
-	message, ok := data.Body["message"].(string)
-	if !ok || message == "" {
+	if data.Body.Message == "" {
 		return fmt.Errorf("notification body must contain a non-empty 'message' field")
 	}
+
+	message := data.Body.Message
 
 	notification := onesignal.NewNotification(p.appID)
 	notification.SetContents(onesignal.StringMap{En: &message})
@@ -122,9 +124,9 @@ func (p *pushNotificationOneSignal) SendNotification(subscribers []string, data 
 		notification.SetHeadings(onesignal.StringMap{En: &data.Title})
 	}
 
-	if len(data.Body) > 0 {
-		customData := make(map[string]interface{})
-		for k, v := range data.Body {
+	if len(data.Body.Data) > 0 {
+		customData := make(map[string]any)
+		for k, v := range data.Body.Data {
 			customData[k] = v
 		}
 		notification.SetData(customData)

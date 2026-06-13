@@ -38,6 +38,13 @@ func newTestOSPN() *pushNotificationOneSignal {
 	}
 }
 
+func TestOneSignalProvider(t *testing.T) {
+	pn := New("onesignal")
+	if pn.Provider() != "onesignal" {
+		t.Errorf("expected provider 'onesignal', got: %s", pn.Provider())
+	}
+}
+
 func TestNewPushNotificationOneSignal(t *testing.T) {
 	pn := New("onesignal").(*pushNotificationOneSignal)
 	if pn == nil {
@@ -145,21 +152,21 @@ func TestOneSignalSendNotification_NotInitialized(t *testing.T) {
 	}
 }
 
-func TestOneSignalSendNotification_EmptyBody(t *testing.T) {
+func TestOneSignalSendNotification_EmptyMessage(t *testing.T) {
 	pn := newTestOSPN()
 	pn.client = &mockOneSignalClient{}
 	pn.appID = "test-app"
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  nil,
+		Body:  NotifBody{},
 		Date:  time.Now(),
 	})
 	if err == nil {
-		t.Fatal("expected error for empty/nil body")
+		t.Fatal("expected error for empty message")
 	}
-	if err.Error() != "notification body is empty" {
-		t.Errorf("expected 'notification body is empty', got: %v", err)
+	if err.Error() != "notification body must contain a non-empty 'message' field" {
+		t.Errorf("expected correct error message, got: %v", err)
 	}
 }
 
@@ -170,7 +177,7 @@ func TestOneSignalSendNotification_MissingMessageField(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"other": "value"},
+		Body:  NotifBody{Data: map[string]any{"other": "value"}},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -190,7 +197,7 @@ func TestOneSignalSendNotification_AllSubscribersUnknown(t *testing.T) {
 
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -219,7 +226,7 @@ func TestOneSignalSendNotification_Success(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test Title",
-		Body:  map[string]any{"message": "Hello World", "key1": "value1"},
+		Body:  NotifBody{Message: "Hello World", Data: map[string]any{"key1": "value1"}},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -263,7 +270,7 @@ func TestOneSignalSendNotification_Broadcast(t *testing.T) {
 
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Broadcast Hello"},
+		Body:  NotifBody{Message: "Broadcast Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -306,7 +313,7 @@ func TestOneSignalSendNotification_APICallError(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err == nil {

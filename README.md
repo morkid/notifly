@@ -3,8 +3,9 @@
   <p><strong>Universal push notification library for Go</strong> — one interface, multiple providers.</p>
   <p>
     <a href="https://github.com/morkid/notifly/actions/workflows/ci.yml" title="Code Coverage"><img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="100% coverage"></a>
-    <a href="https://github.com/morkid/notifly" title="Go version"><img src="https://img.shields.io/badge/Go-1.25-blue" alt="Go 1.25"></a>
+    <a href="https://github.com/morkid/notifly/actions/workflows/ci.yml" title="Code Coverage"><img src="https://github.com/morkid/notifly/actions/workflows/ci.yml/badge.svg?label=test" alt="100% coverage"></a>
     <a href="https://github.com/morkid/notifly" title="Providers"><img src="https://img.shields.io/badge/providers-5-orange" alt="Firebase | OneSignal | SNS | Pusher | Knock"></a>
+    <a href="https://pkg.go.dev/github.com/morkid/notifly"><img src="https://pkg.go.dev/badge/github.com/morkid/notifly.svg"></a>
   </p>
 </div>
 
@@ -25,7 +26,7 @@ notif := notifly.New("onesignal")
 ## ✨ Features
 
 - **🧩 Provider-agnostic** — Switch between Firebase, OneSignal, or any future provider without changing your application code
-- **📋 Minimal interface** — Just three methods: `Initialize`, `AddSubscriber`, `SendNotification`
+- **📋 Minimal interface** — Just four methods: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`
 - **🔌 Extensible** — Register custom providers via `RegisterProvider()`
 - **📡 Broadcast support** — Pass `nil` subscribers to send to all registered devices
 - **🔄 Thread-safe** — Built with `sync.RWMutex` for concurrent subscriber management
@@ -57,7 +58,7 @@ notif.AddSubscriber("alice", "fcm-device-token-xxx")
 
 err = notif.SendNotification([]string{"alice"}, notifly.PushNotificationData{
     Title: "Hello!",
-    Body:  map[string]any{"message": "You have a new message."},
+    Body:  notifly.NotifBody{Message: "You have a new message."},
 })
 ```
 
@@ -78,7 +79,7 @@ notif.AddSubscriber("bob", "onesignal-device-token-yyy")
 
 err = notif.SendNotification([]string{"bob"}, notifly.PushNotificationData{
     Title: "Hello!",
-    Body:  map[string]any{"message": "You have a new message."},
+    Body:  notifly.NotifBody{Message: "You have a new message."},
 })
 ```
 
@@ -99,7 +100,7 @@ notif.AddSubscriber("carol", "fcm-device-token-zzz")
 
 err = notif.SendNotification([]string{"carol"}, notifly.PushNotificationData{
     Title: "Hello!",
-    Body:  map[string]any{"message": "You have a new message."},
+    Body:  notifly.NotifBody{Message: "You have a new message."},
 })
 ```
 
@@ -122,7 +123,7 @@ notif.AddSubscriber("dave", "interest-dave")
 
 err = notif.SendNotification([]string{"dave"}, notifly.PushNotificationData{
     Title: "Hello!",
-    Body:  map[string]any{"message": "You have a new message."},
+    Body:  notifly.NotifBody{Message: "You have a new message."},
 })
 ```
 
@@ -143,7 +144,7 @@ notif.AddSubscriber("eve", "user-id-456")
 
 err = notif.SendNotification([]string{"eve"}, notifly.PushNotificationData{
     Title: "Hello!",
-    Body:  map[string]any{"message": "You have a new message."},
+    Body:  notifly.NotifBody{Message: "You have a new message."},
 })
 ```
 
@@ -155,7 +156,7 @@ err = notif.SendNotification([]string{"eve"}, notifly.PushNotificationData{
 // Pass nil or an empty slice to broadcast
 err = notif.SendNotification(nil, notifly.PushNotificationData{
     Title: "System Update",
-    Body:  map[string]any{"message": "Scheduled maintenance in 10 minutes."},
+    Body:  notifly.NotifBody{Message: "Scheduled maintenance in 10 minutes."},
 })
 ```
 
@@ -165,6 +166,7 @@ The library is built around a single, minimal contract:
 
 ```go
 type PushNotificationInterface interface {
+    Provider() string
     Initialize(config Config) (PushNotificationInterface, error)
     AddSubscriber(name string, data any) error
     SendNotification(subscribers []string, data PushNotificationData) error
@@ -173,19 +175,27 @@ type PushNotificationInterface interface {
 
 | Method               | Purpose                                      |
 | -------------------- | -------------------------------------------- |
+| `Provider`         | Returns the provider name (e.g. "firebase")  |
 | `Initialize`       | Set up the provider with credentials/config  |
 | `AddSubscriber`    | Register a device by name and token          |
 | `SendNotification` | Send a push to one, many, or all subscribers |
 
-`PushNotificationData` carries the notification payload:
+`PushNotificationData` carries the notification payload. The `Body` field uses `NotifBody`:
 
 ```go
+type NotifBody struct {
+    Message string         `json:"message"`
+    Data    map[string]any `json:"data,omitempty"`
+}
+
 type PushNotificationData struct {
-    Title string         `json:"title"`
-    Body  map[string]any `json:"body"`   // must include a "message" key
-    Date  time.Time      `json:"date"`
+    Title string    `json:"title"`
+    Body  NotifBody `json:"body"`
+    Date  time.Time `json:"date"`
 }
 ```
+
+`NotifBody.Message` is required; `NotifBody.Data` is optional and can be nil.
 
 ## 🔌 Using an External Provider
 

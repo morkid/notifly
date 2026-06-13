@@ -56,6 +56,13 @@ func newTestSNS() *pushNotificationSNS {
 	}
 }
 
+func TestSNSProvider(t *testing.T) {
+	pn := New("sns")
+	if pn.Provider() != "sns" {
+		t.Errorf("expected provider 'sns', got: %s", pn.Provider())
+	}
+}
+
 func TestNewSNS(t *testing.T) {
 	pn := New("sns").(*pushNotificationSNS)
 	if pn == nil {
@@ -169,20 +176,20 @@ func TestSNSSendNotification_NotInitialized(t *testing.T) {
 	}
 }
 
-func TestSNSSendNotification_EmptyBody(t *testing.T) {
+func TestSNSSendNotification_EmptyMessage(t *testing.T) {
 	pn := newTestSNS()
 	pn.client = &mockSNSClient{}
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  nil,
+		Body:  NotifBody{},
 		Date:  time.Now(),
 	})
 	if err == nil {
-		t.Fatal("expected error for empty/nil body")
+		t.Fatal("expected error for empty message")
 	}
-	if err.Error() != "notification body is empty" {
-		t.Errorf("expected 'notification body is empty', got: %v", err)
+	if err.Error() != "notification body must contain a non-empty 'message' field" {
+		t.Errorf("expected correct error message, got: %v", err)
 	}
 }
 
@@ -192,7 +199,7 @@ func TestSNSSendNotification_MissingMessageField(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"other": "value"},
+		Body:  NotifBody{Data: map[string]any{"other": "value"}},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -212,7 +219,7 @@ func TestSNSSendNotification_SkipUnknownSubscriber(t *testing.T) {
 	// Only unknown subscribers — no API call should be made
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -240,7 +247,7 @@ func TestSNSSendNotification_Success(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test Title",
-		Body:  map[string]any{"message": "Hello World", "key1": "value1"},
+		Body:  NotifBody{Message: "Hello World", Data: map[string]any{"key1": "value1"}},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -274,7 +281,7 @@ func TestSNSSendNotification_Success(t *testing.T) {
 	// Second send should use cached endpoint ARN
 	err = pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Second",
-		Body:  map[string]any{"message": "Again"},
+		Body:  NotifBody{Message: "Again"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -306,7 +313,7 @@ func TestSNSSendNotification_CreateEndpointError(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -330,7 +337,7 @@ func TestSNSSendNotification_PublishError(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -349,7 +356,7 @@ func TestSNSSendNotification_Broadcast(t *testing.T) {
 
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Broadcast Hello"},
+		Body:  NotifBody{Message: "Broadcast Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -379,7 +386,7 @@ func TestSNSSendNotification_BroadcastNoSubscribers(t *testing.T) {
 	// Broadcast with no subscribers — should be a no-op
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -416,7 +423,7 @@ func TestSNSSendNotification_BroadcastPublishError(t *testing.T) {
 
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -612,7 +619,7 @@ func TestSNSSendNotification_JSONMarshalError(t *testing.T) {
 	unserializable := make(chan int)
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello", "invalid": unserializable},
+		Body:  NotifBody{Message: "Hello", Data: map[string]any{"message": "Hello", "invalid": unserializable}},
 		Date:  time.Now(),
 	})
 	if err == nil {

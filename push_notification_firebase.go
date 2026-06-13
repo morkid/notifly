@@ -59,6 +59,11 @@ type pushNotificationFirebase struct {
 	initializer firebaseInitializer
 }
 
+// Provider returns the provider name for this implementation
+func (p *pushNotificationFirebase) Provider() string {
+	return "firebase"
+}
+
 // NewFirebase creates a new pushNotificationFirebase instance
 func NewFirebase() PushNotificationInterface {
 	return &pushNotificationFirebase{
@@ -98,17 +103,14 @@ func (p *pushNotificationFirebase) SendNotification(subscribers []string, data P
 		return fmt.Errorf("Firebase client not initialized, call Initialize first")
 	}
 
-	if len(data.Body) == 0 {
-		return fmt.Errorf("notification body is empty")
-	}
-
-	message, ok := data.Body["message"].(string)
-	if !ok || message == "" {
+	if data.Body.Message == "" {
 		return fmt.Errorf("notification body must contain a non-empty 'message' field")
 	}
 
-	bodyData := make(map[string]string, len(data.Body))
-	for k, v := range data.Body {
+	message := data.Body.Message
+
+	bodyData := make(map[string]string, len(data.Body.Data))
+	for k, v := range data.Body.Data {
 		bodyData[k] = fmt.Sprintf("%v", v)
 	}
 

@@ -15,13 +15,13 @@ var _ pusherClient = (*realPusherClient)(nil)
 // mockPusherClient implements pusherClient for testing
 type mockPusherClient struct {
 	mu              sync.Mutex
-	publishFunc     func(interests []string, request map[string]interface{}) (string, error)
+	publishFunc     func(interests []string, request map[string]any) (string, error)
 	lastInterests   []string
-	lastRequestBody map[string]interface{}
+	lastRequestBody map[string]any
 	publishCalled   bool
 }
 
-func (m *mockPusherClient) PublishToInterests(interests []string, request map[string]interface{}) (string, error) {
+func (m *mockPusherClient) PublishToInterests(interests []string, request map[string]any) (string, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.publishCalled = true
@@ -38,6 +38,13 @@ func newTestPusher() *pushNotificationPusher {
 	return &pushNotificationPusher{
 		subscribers: make(map[string]string),
 		initializer: pusherNewClient,
+	}
+}
+
+func TestPusherProvider(t *testing.T) {
+	pn := New("pusher")
+	if pn.Provider() != "pusher" {
+		t.Errorf("expected provider 'pusher', got: %s", pn.Provider())
 	}
 }
 
@@ -151,20 +158,20 @@ func TestPusherSendNotification_NotInitialized(t *testing.T) {
 	}
 }
 
-func TestPusherSendNotification_EmptyBody(t *testing.T) {
+func TestPusherSendNotification_EmptyMessage(t *testing.T) {
 	pn := newTestPusher()
 	pn.client = &mockPusherClient{}
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  nil,
+		Body:  NotifBody{},
 		Date:  time.Now(),
 	})
 	if err == nil {
-		t.Fatal("expected error for empty/nil body")
+		t.Fatal("expected error for empty message")
 	}
-	if err.Error() != "notification body is empty" {
-		t.Errorf("expected 'notification body is empty', got: %v", err)
+	if err.Error() != "notification body must contain a non-empty 'message' field" {
+		t.Errorf("expected correct error message, got: %v", err)
 	}
 }
 
@@ -174,7 +181,7 @@ func TestPusherSendNotification_MissingMessageField(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"other": "value"},
+		Body:  NotifBody{Data: map[string]any{"other": "value"}},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -194,7 +201,7 @@ func TestPusherSendNotification_SkipUnknownSubscriber(t *testing.T) {
 	// Only unknown subscribers — no API call should be made
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -222,7 +229,7 @@ func TestPusherSendNotification_Success(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test Title",
-		Body:  map[string]any{"message": "Hello World", "key1": "value1"},
+		Body:  NotifBody{Message: "Hello World", Data: map[string]any{"key1": "value1"}},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -239,12 +246,12 @@ func TestPusherSendNotification_Success(t *testing.T) {
 	}
 
 	// Verify FCM payload structure
-	fcm, ok := body["fcm"].(map[string]interface{})
+	fcm, ok := body["fcm"].(map[string]any)
 	if !ok {
 		t.Fatal("expected 'fcm' key in publish body")
 	}
 
-	notification, ok := fcm["notification"].(map[string]interface{})
+	notification, ok := fcm["notification"].(map[string]any)
 	if !ok {
 		t.Fatal("expected 'notification' key in fcm payload")
 	}
@@ -256,7 +263,7 @@ func TestPusherSendNotification_Success(t *testing.T) {
 		t.Errorf("expected body 'Hello World', got: %v", notification["body"])
 	}
 
-	data, ok := fcm["data"].(map[string]interface{})
+	data, ok := fcm["data"].(map[string]any)
 	if !ok {
 		t.Fatal("expected 'data' key in fcm payload")
 	}
@@ -267,7 +274,7 @@ func TestPusherSendNotification_Success(t *testing.T) {
 
 func TestPusherSendNotification_APICallError(t *testing.T) {
 	mockClient := &mockPusherClient{
-		publishFunc: func(interests []string, request map[string]interface{}) (string, error) {
+		publishFunc: func(interests []string, request map[string]any) (string, error) {
 			return "", errors.New("pusher api error")
 		},
 	}
@@ -281,7 +288,7 @@ func TestPusherSendNotification_APICallError(t *testing.T) {
 
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "Test",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err == nil {
@@ -303,7 +310,7 @@ func TestPusherSendNotification_Broadcast(t *testing.T) {
 
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Broadcast Hello"},
+		Body:  NotifBody{Message: "Broadcast Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -329,7 +336,7 @@ func TestPusherSendNotification_BroadcastNoSubscribers(t *testing.T) {
 	// Broadcast with no subscribers — should be a no-op
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
-		Body:  map[string]any{"message": "Hello"},
+		Body:  NotifBody{Message: "Hello"},
 		Date:  time.Now(),
 	})
 	if err != nil {
@@ -453,39 +460,39 @@ func TestPusherInitialize_SDKNewError(t *testing.T) {
 
 // mockSDKPushNotifications implements pushnotifications.PushNotifications for testing realPusherClient
 type mockSDKPushNotifications struct {
-	publishFunc func(interests []string, request map[string]interface{}) (string, error)
+	publishFunc func(interests []string, request map[string]any) (string, error)
 }
 
-func (m *mockSDKPushNotifications) PublishToInterests(interests []string, request map[string]interface{}) (string, error) {
+func (m *mockSDKPushNotifications) PublishToInterests(interests []string, request map[string]any) (string, error) {
 	if m.publishFunc != nil {
 		return m.publishFunc(interests, request)
 	}
 	return "sdk-publish-id", nil
 }
 
-func (m *mockSDKPushNotifications) Publish(interests []string, request map[string]interface{}) (string, error) {
+func (m *mockSDKPushNotifications) Publish(interests []string, request map[string]any) (string, error) {
 	return m.PublishToInterests(interests, request)
 }
 
-func (m *mockSDKPushNotifications) PublishToUsers(users []string, request map[string]interface{}) (string, error) {
+func (m *mockSDKPushNotifications) PublishToUsers(users []string, request map[string]any) (string, error) {
 	return "", nil
 }
 
-func (m *mockSDKPushNotifications) GenerateToken(userId string) (map[string]interface{}, error) {
+func (m *mockSDKPushNotifications) GenerateToken(userID string) (map[string]any, error) {
 	return nil, nil
 }
 
-func (m *mockSDKPushNotifications) DeleteUser(userId string) error {
+func (m *mockSDKPushNotifications) DeleteUser(userID string) error {
 	return nil
 }
 
 func TestRealPusherClient_PublishToInterests(t *testing.T) {
 	// Test that realPusherClient.PublishToInterests properly delegates to the SDK
 	var capturedInterests []string
-	var capturedBody map[string]interface{}
+	var capturedBody map[string]any
 
 	mockSDK := &mockSDKPushNotifications{
-		publishFunc: func(interests []string, request map[string]interface{}) (string, error) {
+		publishFunc: func(interests []string, request map[string]any) (string, error) {
 			capturedInterests = interests
 			capturedBody = request
 			return "real-publish-id", nil
@@ -494,7 +501,7 @@ func TestRealPusherClient_PublishToInterests(t *testing.T) {
 
 	realClient := &realPusherClient{client: mockSDK}
 
-	result, err := realClient.PublishToInterests([]string{"test-interest"}, map[string]interface{}{"key": "value"})
+	result, err := realClient.PublishToInterests([]string{"test-interest"}, map[string]any{"key": "value"})
 	if err != nil {
 		t.Fatalf("expected no error, got: %v", err)
 	}
@@ -512,14 +519,14 @@ func TestRealPusherClient_PublishToInterests(t *testing.T) {
 
 func TestRealPusherClient_PublishToInterests_Error(t *testing.T) {
 	mockSDK := &mockSDKPushNotifications{
-		publishFunc: func(interests []string, request map[string]interface{}) (string, error) {
+		publishFunc: func(interests []string, request map[string]any) (string, error) {
 			return "", errors.New("sdk error")
 		},
 	}
 
 	realClient := &realPusherClient{client: mockSDK}
 
-	_, err := realClient.PublishToInterests([]string{"test"}, map[string]interface{}{})
+	_, err := realClient.PublishToInterests([]string{"test"}, map[string]any{})
 	if err == nil {
 		t.Fatal("expected error from SDK")
 	}

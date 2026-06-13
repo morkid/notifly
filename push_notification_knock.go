@@ -56,6 +56,11 @@ type pushNotificationKnock struct {
 	initializer  knockInitializer
 }
 
+// Provider returns the provider name for this implementation
+func (p *pushNotificationKnock) Provider() string {
+	return "knock"
+}
+
 // NewKnock creates a new pushNotificationKnock instance
 func NewKnock() PushNotificationInterface {
 	return &pushNotificationKnock{
@@ -98,18 +103,15 @@ func (p *pushNotificationKnock) SendNotification(subscribers []string, data Push
 		return fmt.Errorf("Knock client not initialized, call Initialize first")
 	}
 
-	if len(data.Body) == 0 {
-		return fmt.Errorf("notification body is empty")
-	}
-
-	message, ok := data.Body["message"].(string)
-	if !ok || message == "" {
+	if data.Body.Message == "" {
 		return fmt.Errorf("notification body must contain a non-empty 'message' field")
 	}
 
+	message := data.Body.Message
+
 	// Build the data payload for the workflow
-	workflowData := make(map[string]interface{})
-	for k, v := range data.Body {
+	workflowData := make(map[string]any)
+	for k, v := range data.Body.Data {
 		workflowData[k] = v
 	}
 	if data.Title != "" {
