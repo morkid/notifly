@@ -1,6 +1,6 @@
 <div align="center">
   <h1>notifly</h1>
-  <p><strong>Universal push notification library for Go</strong> — one interface, multiple providers.</p>
+  <p><strong>Universal push notification library for Go</strong> -- one interface, multiple providers.</p>
   <p>
     <a href="https://github.com/morkid/notifly/actions/workflows/ci.yml" title="Code Coverage"><img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="100% coverage"></a>
     <a href="https://github.com/morkid/notifly/actions/workflows/ci.yml" title="Code Coverage"><img src="https://github.com/morkid/notifly/actions/workflows/ci.yml/badge.svg?label=test" alt="100% coverage"></a>
@@ -13,26 +13,26 @@
 
 ## Why notifly?
 
-Most push notification libraries lock you into a single provider. **notifly** flips that: you write your notification logic once against a clean interface, and swap providers with a single string — no rewrites, no lock-in.
+Most push notification libraries lock you into a single provider. **notifly** flips that: you write your notification logic once against a clean interface, and swap providers with a single string -- no rewrites, no lock-in.
 
 ```go
 // Firebase today...
 notif := notifly.New("firebase")
 
-// OneSignal tomorrow — same codebase, one word change
+// OneSignal tomorrow -- same codebase, one word change
 notif := notifly.New("onesignal")
 ```
 
-## ✨ Features
+## Features
 
-- **🧩 Provider-agnostic** — Switch between Firebase, OneSignal, or any future provider without changing your application code
-- **📋 Minimal interface** — Just four methods: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`
-- **🔌 Extensible** — Register custom providers via `RegisterProvider()`
-- **📡 Broadcast support** — Pass `nil` subscribers to send to all registered devices
-- **🔄 Thread-safe** — Built with `sync.RWMutex` for concurrent subscriber management
-- **✅ 100% test coverage** — Both providers fully covered
+- **Provider-agnostic** -- Switch between Firebase, OneSignal, or any future provider without changing your application code
+- **Minimal interface** -- Just four methods: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`
+- **Extensible** -- Register custom providers via `RegisterProvider()`
+- **Broadcast support** -- Pass `nil` subscribers to send to all registered devices
+- **Thread-safe** -- Built with `sync.RWMutex` for concurrent subscriber management
+- **100% test coverage** -- Both providers fully covered
 
-## 🚀 Quick Start
+## Quick Start
 
 ### Installation
 
@@ -104,7 +104,7 @@ err = notif.SendNotification([]string{"carol"}, notifly.PushNotificationData{
 })
 ```
 
-> **Note:** SNS credentials are resolved via the [default AWS credential chain](https://docs.aws.amazon.com/sdk-for-go/v2/developer-guide/configuring-sdk.html) — environment variables, `~/.aws/credentials`, or IAM roles. No need to pass them in config.
+> **Note:** SNS credentials are resolved via the [default AWS credential chain](https://docs.aws.amazon.com/sdk-for-go/v2/developer-guide/configuring-sdk.html) -- environment variables, `~/.aws/credentials`, or IAM roles. No need to pass them in config.
 
 ### Pusher Beams
 
@@ -148,7 +148,7 @@ err = notif.SendNotification([]string{"eve"}, notifly.PushNotificationData{
 })
 ```
 
-> **Note:** Knock uses **workflows** — you define notification templates in the Knock dashboard, and notifly triggers them with recipient IDs and data payload.
+> **Note:** Knock uses **workflows** -- you define notification templates in the Knock dashboard, and notifly triggers them with recipient IDs and data payload.
 
 ### Broadcast to all subscribers
 
@@ -160,7 +160,7 @@ err = notif.SendNotification(nil, notifly.PushNotificationData{
 })
 ```
 
-## 📖 The Interface
+## The Interface
 
 The library is built around a single, minimal contract:
 
@@ -197,7 +197,7 @@ type PushNotificationData struct {
 
 `NotifBody.Message` is required; `NotifBody.Data` is optional and can be nil.
 
-## 🔌 Using an External Provider
+## Using an External Provider
 
 Don't see your provider in the built-in list? Use any Go package that implements `PushNotificationInterface`:
 
@@ -215,20 +215,20 @@ That's it, no fork required. Built-in providers (Firebase, OneSignal, etc.) are 
 
 > Want to build your own provider? See [CONTRIBUTING.md](CONTRIBUTING.md) for the full guide.
 
-## ✅ Supported Providers
+## Supported Providers
 
 | Provider     | Status | Go SDK      |
 | ------------ | ------ | ----------- |
-| Firebase     | ✅     | Official    |
-| OneSignal    | ✅     | Official    |
-| Amazon SNS   | ✅     | Official    |
-| Pusher Beams | ✅     | Official    |
-| Knock        | ✅     | Official    |
-| Yours?       | ✨     | [PR welcome](CONTRIBUTING.md) |
+| Firebase     | Yes    | Official    |
+| OneSignal    | Yes    | Official    |
+| Amazon SNS   | Yes    | Official    |
+| Pusher Beams | Yes    | Official    |
+| Knock        | Yes    | Official    |
+| Yours?       | (new)  | [PR welcome](CONTRIBUTING.md) |
 
-> 💡 Want to help? PRs are welcome! Check [CONTRIBUTING.md](CONTRIBUTING.md) and feel free to submit a new provider.
+> Tip: Want to help? PRs are welcome! Check [CONTRIBUTING.md](CONTRIBUTING.md) and feel free to submit a new provider.
 
-## 🧪 Test Coverage
+## Test Coverage
 
 | Package     | Coverage       |
 | ----------- | -------------- |
@@ -237,5 +237,5 @@ That's it, no fork required. Built-in providers (Firebase, OneSignal, etc.) are 
 ---
 
 <div align="center">
-  <sub>Built with Go · <a href="LICENSE">MIT License</a></sub>
+  <sub>Built with Go . <a href="LICENSE">MIT License</a></sub>
 </div>

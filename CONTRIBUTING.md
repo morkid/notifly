@@ -1,27 +1,27 @@
 # Contributing to notifly
 
-Thanks for your interest in contributing to **notifly**! 🎉
+Thanks for your interest in contributing to **notifly**!
 
 This library is designed to be **simple**, **lightweight**, and **fully tested**. Every contribution must preserve these principles.
 
-> **All tests run entirely offline** — no real provider credentials or network connections are needed. Every provider is tested through mocks and fake HTTP transports so the test suite works anywhere, anytime.
+> **All tests run entirely offline** -- no real provider credentials or network connections are needed. Every provider is tested through mocks and fake HTTP transports so the test suite works anywhere, anytime.
 
 ---
 
-## 🧠 Core Principles
+## Core Principles
 
 | Principle | Why It Matters | Rule of Thumb |
 |-----------|---------------|---------------|
-| **🧩 Minimal interface** | Users learn it once, use it everywhere | The `PushNotificationInterface` must never change without a major version bump (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
-| **📦 Zero runtime bloat** | No unnecessary dependencies or features | If a feature can be done outside the library, it should be |
-| **🧪 100% test coverage** | Confidence that every provider works correctly without real API credentials or network access | Every new provider must achieve 100% line coverage using only mocks and fake transports |
-| **🔌 Provider-agnostic** | Same code works with any provider | Never expose provider-specific types in the public interface |
-| **🔄 Thread-safe by default** | Safe for concurrent use in production | Every provider must use `sync.RWMutex` for subscriber management |
-| **🔒 No CGO** | Pure Go builds on every platform without a C compiler | All dependencies must be pure Go; no `import "C"` or C libraries |
+| **Minimal interface** | Users learn it once, use it everywhere | The `PushNotificationInterface` must never change without a major version bump (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
+| **Zero runtime bloat** | No unnecessary dependencies or features | If a feature can be done outside the library, it should be |
+| **100% test coverage** | Confidence that every provider works correctly without real API credentials or network access | Every new provider must achieve 100% line coverage using only mocks and fake transports |
+| **Provider-agnostic** | Same code works with any provider | Never expose provider-specific types in the public interface |
+| **Thread-safe by default** | Safe for concurrent use in production | Every provider must use `sync.RWMutex` for subscriber management |
+| **No CGO** | Pure Go builds on every platform without a C compiler | All dependencies must be pure Go; no `import "C"` or C libraries |
 
 ---
 
-## 🚀 Adding a New Provider
+## Adding a New Provider
 
 The most common contribution is adding a new push notification provider. Here's the exact process.
 
@@ -29,9 +29,9 @@ The most common contribution is adding a new push notification provider. Here's 
 
 Read these files to understand the patterns:
 
-- [`push_notification.go`](push_notification.go) — The interface and factory
-- [`push_notification_onesignal.go`](push_notification_onesignal.go) — Reference provider implementation
-- [`push_notification_onesignal_test.go`](push_notification_onesignal_test.go) — Reference test patterns
+- [`push_notification.go`](push_notification.go) -- The interface and factory
+- [`push_notification_onesignal.go`](push_notification_onesignal.go) -- Reference provider implementation
+- [`push_notification_onesignal_test.go`](push_notification_onesignal_test.go) -- Reference test patterns
 
 ### Step 2: Create your provider file
 
@@ -73,7 +73,7 @@ var <name>NewClient = func(config Config) (<name>Client, error) {
 }
 ```
 
-> **Why a package-level var?** Tests override `onesignalNewClient` to inject a mock client without touching the real SDK. **Never hardcode the constructor call** — always make it a variable.
+> **Why a package-level var?** Tests override `onesignalNewClient` to inject a mock client without touching the real SDK. **Never hardcode the constructor call** -- always make it a variable.
 
 #### c. Provider struct
 
@@ -152,7 +152,7 @@ Add to `push_notification.go`:
 func init() {
     RegisterProvider("firebase", NewFirebase)
     RegisterProvider("onesignal", NewOneSignal)
-    RegisterProvider("<name>", New<Name>)   // ← add yours here
+    RegisterProvider("<name>", New<Name>)   // add yours here
 }
 ```
 
@@ -228,27 +228,27 @@ Your new provider must not reduce the overall coverage below **100%**.
 
 ---
 
-## ❌ What Not to Do
+## What Not to Do
 
-| ❌ Don't | ✅ Do Instead |
-|----------|--------------|
-| Add new public methods to `PushNotificationInterface` | Discuss in an issue first — this is a breaking change (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
+| Don't | Do Instead |
+|-------|-----------|
+| Add new public methods to `PushNotificationInterface` | Discuss in an issue first -- this is a breaking change (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
 | Expose provider-specific types in public API | Keep everything behind the interface |
-| Add external dependencies beyond the provider SDK | vet each dependency carefully — this is a library |
+| Add external dependencies beyond the provider SDK | vet each dependency carefully -- this is a library |
 | Skip tests for "trivial" code paths | **Every** line must be covered |
-| Use `interface{}` instead of `any` | Use `any` — it's the idiomatic Go 1.18+ alias for `interface{}` |
+| Use `interface{}` instead of `any` | Use `any` -- it's the idiomatic Go 1.18+ alias for `interface{}` |
 | Add global state or init-time side effects | Keep providers stateless until `Initialize()` |
 | Introduce reflection | It hurts readability and testability |
-| Use CGO or depend on C libraries | Breaks cross-compilation and portability — the library must build with `CGO_ENABLED=0` |
+| Use CGO or depend on C libraries | Breaks cross-compilation and portability -- the library must build with `CGO_ENABLED=0` |
 | Make the library opinionated about application structure | Notifly sends notifications, nothing more |
 
 ---
 
-## 📋 Pull Request Checklist
+## Pull Request Checklist
 
 Before submitting your PR, go through this checklist:
 
-- [ ] My provider implements only the 4-method interface — no extra public methods (`Provider`, `Initialize`, `AddSubscriber`, `SendNotification`)
+- [ ] My provider implements only the 4-method interface -- no extra public methods (`Provider`, `Initialize`, `AddSubscriber`, `SendNotification`)
 - [ ] All exported types and functions have Go doc comments
 - [ ] The SDK client is wrapped behind an interface for testability
 - [ ] The SDK constructor is a package-level `var` (overridable in tests)
@@ -263,7 +263,7 @@ Before submitting your PR, go through this checklist:
 
 ---
 
-## 🧪 How Coverage Is Measured
+## How Coverage Is Measured
 
 We use Go's built-in coverage tool:
 
@@ -278,22 +278,22 @@ Every function in `push_notification_<name>.go` must show **100.0%**. The CI pip
 
 ---
 
-## 🔍 Code Review Expectations
+## Code Review Expectations
 
 All PRs are reviewed for:
 
-1. **No interface bloat** — does this change force users to write more code?
-2. **No new public API surface** — unless absolutely necessary
-3. **No leaked abstractions** — are SDK types hidden behind the interface?
-4. **Thread safety** — is every subscriber access behind the mutex?
-5. **Error wrapping** — are all errors wrapped with context using `fmt.Errorf("...: %w", err)`?
-6. **Test quality** — do tests verify behavior, not just line execution?
+1. **No interface bloat** -- does this change force users to write more code?
+2. **No new public API surface** -- unless absolutely necessary
+3. **No leaked abstractions** -- are SDK types hidden behind the interface?
+4. **Thread safety** -- is every subscriber access behind the mutex?
+5. **Error wrapping** -- are all errors wrapped with context using `fmt.Errorf("...: %w", err)`?
+6. **Test quality** -- do tests verify behavior, not just line execution?
 
 ---
 
-## 📝 Commit Message Convention
+## Commit Message Convention
 
-This project follows **Conventional Commits** — a lightweight convention for commit messages.
+This project follows **Conventional Commits** -- a lightweight convention for commit messages.
 
 ### Format
 
@@ -318,15 +318,15 @@ This project follows **Conventional Commits** — a lightweight convention for c
 
 The scope indicates which provider or area the change affects:
 
-- `firebase`, `onesignal`, `sns`, `pusher` — for provider-specific changes
-- `core` — for changes to the interface, factory, or shared code
-- `ci` — for workflow changes
+- `firebase`, `onesignal`, `sns`, `pusher` -- for provider-specific changes
+- `core` -- for changes to the interface, factory, or shared code
+- `ci` -- for workflow changes
 
 ### Examples for this project
 
 ```
 feat(sns): add Amazon SNS provider
-   
+
 fix(pusher): handle empty subscriber list without API call
 
 docs: update README with Pusher Beams quick start
@@ -341,17 +341,17 @@ ci: run tests and enforce 100% coverage on PR
 ### Why
 
 - **Changelog generation**: Tools like `git-cliff` can auto-generate `CHANGELOG.md` from commit messages
-- **Semantic versioning**: `feat` → minor bump, `fix` → patch bump, breaking changes → major bump
+- **Semantic versioning**: `feat` -> minor bump, `fix` -> patch bump, breaking changes -> major bump
 - **Git log readability**: `git log --oneline` becomes a clean changelog at a glance
 
 ---
 
-## 💬 Questions?
+## Questions?
 
 Open an issue or start a discussion. Let's keep notifly simple, small, and 100% covered.
 
 ---
 
 <div align="center">
-  <sub>Built with Go · <a href="LICENSE">MIT License</a></sub>
+  <sub>Built with Go . <a href="LICENSE">MIT License</a></sub>
 </div>

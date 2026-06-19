@@ -216,7 +216,7 @@ func TestSNSSendNotification_SkipUnknownSubscriber(t *testing.T) {
 	pn.client = mockClient
 	pn.platformAppArn = "arn:aws:sns:us-east-1:123:app/GCM/test"
 
-	// Only unknown subscribers — no API call should be made
+	// Only unknown subscribers -- no API call should be made
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
 		Body:  NotifBody{Message: "Hello"},
@@ -383,7 +383,7 @@ func TestSNSSendNotification_BroadcastNoSubscribers(t *testing.T) {
 	pn.client = mockClient
 	pn.platformAppArn = "arn:aws:sns:us-east-1:123:app/GCM/test"
 
-	// Broadcast with no subscribers — should be a no-op
+	// Broadcast with no subscribers -- should be a no-op
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
 		Body:  NotifBody{Message: "Hello"},

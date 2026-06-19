@@ -4,5 +4,6 @@
 !*.go
 !go.mod
 !go.sum
-!*.md
+!README.md
+!CONTRIBUTING.md
 !LICENSE
