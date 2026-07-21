@@ -13,11 +13,11 @@ import (
 
 // mockSNSClient implements snsClient for testing
 type mockSNSClient struct {
-	mu                      sync.Mutex
+	mu                         sync.Mutex
 	createPlatformEndpointFunc func(ctx context.Context, params *sns.CreatePlatformEndpointInput, optFns ...func(*sns.Options)) (*sns.CreatePlatformEndpointOutput, error)
-	publishFunc             func(ctx context.Context, params *sns.PublishInput, optFns ...func(*sns.Options)) (*sns.PublishOutput, error)
-	lastPublishInput        *sns.PublishInput
-	createEndpointCalls     int
+	publishFunc                func(ctx context.Context, params *sns.PublishInput, optFns ...func(*sns.Options)) (*sns.PublishOutput, error)
+	lastPublishInput           *sns.PublishInput
+	createEndpointCalls        int
 }
 
 func (m *mockSNSClient) CreatePlatformEndpoint(ctx context.Context, params *sns.CreatePlatformEndpointInput, optFns ...func(*sns.Options)) (*sns.CreatePlatformEndpointOutput, error) {
@@ -101,7 +101,7 @@ func TestSNSInitialize_InitializerError(t *testing.T) {
 		return nil, errors.New("simulated init error")
 	}
 	_, err := pn.Initialize(Config{
-		"region":                  "us-east-1",
+		"region":                   "us-east-1",
 		"platform_application_arn": "arn:aws:sns:us-east-1:123:app/GCM/test",
 	})
 	if err == nil {
@@ -125,7 +125,7 @@ func TestSNSInitialize_Success(t *testing.T) {
 	}
 
 	result, err := pn.Initialize(Config{
-		"region":                  "us-east-1",
+		"region":                   "us-east-1",
 		"platform_application_arn": "arn:aws:sns:us-east-1:123:app/GCM/test",
 	})
 	if err != nil {
@@ -216,7 +216,7 @@ func TestSNSSendNotification_SkipUnknownSubscriber(t *testing.T) {
 	pn.client = mockClient
 	pn.platformAppArn = "arn:aws:sns:us-east-1:123:app/GCM/test"
 
-	// Only unknown subscribers -- no API call should be made
+	// Only unknown subscribers, no API call should be made
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
 		Body:  NotifBody{Message: "Hello"},
@@ -383,7 +383,7 @@ func TestSNSSendNotification_BroadcastNoSubscribers(t *testing.T) {
 	pn.client = mockClient
 	pn.platformAppArn = "arn:aws:sns:us-east-1:123:app/GCM/test"
 
-	// Broadcast with no subscribers -- should be a no-op
+	// Broadcast with no subscribers, should be a no-op
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
 		Body:  NotifBody{Message: "Hello"},
@@ -459,9 +459,9 @@ func TestSNSInitialize_RealClientInstantiation(t *testing.T) {
 	pn.initializer = snsNewClient
 
 	result, err := pn.Initialize(Config{
-		"region":                  "us-east-1",
+		"region":                   "us-east-1",
 		"platform_application_arn": "arn:aws:sns:us-east-1:123:app/GCM/test",
-		"http_client":             &http.Client{Transport: &mockHTTPTransport{responseBody: "{}"}},
+		"http_client":              &http.Client{Transport: &mockHTTPTransport{responseBody: "{}"}},
 	})
 	if err != nil {
 		t.Fatalf("expected no error, got: %v", err)
@@ -496,7 +496,7 @@ func TestSNSInitialize_RegionOnly(t *testing.T) {
 	}
 
 	_, err := pn.Initialize(Config{
-		"region":                  "ap-southeast-1",
+		"region":                   "ap-southeast-1",
 		"platform_application_arn": "arn:aws:sns:ap-southeast-1:123:app/GCM/test",
 	})
 	if err != nil {

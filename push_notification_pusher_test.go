@@ -198,7 +198,7 @@ func TestPusherSendNotification_SkipUnknownSubscriber(t *testing.T) {
 	pn.client = mockClient
 	pn.instanceID = "test-instance"
 
-	// Only unknown subscribers -- no API call should be made
+	// Only unknown subscribers, no API call should be made
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
 		Body:  NotifBody{Message: "Hello"},
@@ -333,7 +333,7 @@ func TestPusherSendNotification_BroadcastNoSubscribers(t *testing.T) {
 	pn.client = mockClient
 	pn.instanceID = "test-instance"
 
-	// Broadcast with no subscribers -- should be a no-op
+	// Broadcast with no subscribers, should be a no-op
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
 		Body:  NotifBody{Message: "Hello"},

@@ -15,10 +15,10 @@ import (
 
 // mockKnockClient implements knockClient for testing
 type mockKnockClient struct {
-	mu           sync.Mutex
-	triggerFunc  func(ctx context.Context, key string, body knock.WorkflowTriggerParams, opts ...option.RequestOption) (*knock.WorkflowTriggerResponse, error)
-	lastKey      string
-	lastParams   knock.WorkflowTriggerParams
+	mu            sync.Mutex
+	triggerFunc   func(ctx context.Context, key string, body knock.WorkflowTriggerParams, opts ...option.RequestOption) (*knock.WorkflowTriggerResponse, error)
+	lastKey       string
+	lastParams    knock.WorkflowTriggerParams
 	triggerCalled bool
 }
 
@@ -201,7 +201,7 @@ func TestKnockSendNotification_SkipUnknownSubscriber(t *testing.T) {
 	pn.client = mockClient
 	pn.workflowKey = "test-workflow"
 
-	// Only unknown subscribers -- no API call should be made
+	// Only unknown subscribers, no API call should be made
 	err := pn.SendNotification([]string{"unknown_user"}, PushNotificationData{
 		Title: "Test",
 		Body:  NotifBody{Message: "Hello"},
@@ -331,7 +331,7 @@ func TestKnockSendNotification_BroadcastNoSubscribers(t *testing.T) {
 	pn.client = mockClient
 	pn.workflowKey = "test-workflow"
 
-	// Broadcast with no subscribers -- should be a no-op
+	// Broadcast with no subscribers, should be a no-op
 	err := pn.SendNotification(nil, PushNotificationData{
 		Title: "Broadcast",
 		Body:  NotifBody{Message: "Hello"},
@@ -416,7 +416,7 @@ func TestKnockSendNotification_WithTitle(t *testing.T) {
 		t.Fatalf("failed to add subscriber: %v", err)
 	}
 
-	// Send with empty title -- should not set "title" key in data
+	// Send with empty title, should not set "title" key in data
 	err := pn.SendNotification([]string{"user1"}, PushNotificationData{
 		Title: "",
 		Body:  NotifBody{Message: "Hello"},

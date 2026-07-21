@@ -4,7 +4,7 @@ Thanks for your interest in contributing to **notifly**!
 
 This library is designed to be **simple**, **lightweight**, and **fully tested**. Every contribution must preserve these principles.
 
-> **All tests run entirely offline** -- no real provider credentials or network connections are needed. Every provider is tested through mocks and fake HTTP transports so the test suite works anywhere, anytime.
+> **All tests run entirely offline**. No real provider credentials or network connections are needed. Every provider is tested through mocks and fake HTTP transports so the test suite works anywhere, anytime.
 
 ---
 
@@ -29,9 +29,9 @@ The most common contribution is adding a new push notification provider. Here's 
 
 Read these files to understand the patterns:
 
-- [`push_notification.go`](push_notification.go) -- The interface and factory
-- [`push_notification_onesignal.go`](push_notification_onesignal.go) -- Reference provider implementation
-- [`push_notification_onesignal_test.go`](push_notification_onesignal_test.go) -- Reference test patterns
+- [`push_notification.go`](push_notification.go): The interface and factory
+- [`push_notification_onesignal.go`](push_notification_onesignal.go): Reference provider implementation
+- [`push_notification_onesignal_test.go`](push_notification_onesignal_test.go): Reference test patterns
 
 ### Step 2: Create your provider file
 
@@ -73,7 +73,7 @@ var <name>NewClient = func(config Config) (<name>Client, error) {
 }
 ```
 
-> **Why a package-level var?** Tests override `onesignalNewClient` to inject a mock client without touching the real SDK. **Never hardcode the constructor call** -- always make it a variable.
+> **Why a package-level var?** Tests override `onesignalNewClient` to inject a mock client without touching the real SDK. **Never hardcode the constructor call**, always make it a variable.
 
 #### c. Provider struct
 
@@ -232,14 +232,14 @@ Your new provider must not reduce the overall coverage below **100%**.
 
 | Don't | Do Instead |
 |-------|-----------|
-| Add new public methods to `PushNotificationInterface` | Discuss in an issue first -- this is a breaking change (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
+| Add new public methods to `PushNotificationInterface` | Discuss in an issue first. This is a breaking change (current interface: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`) |
 | Expose provider-specific types in public API | Keep everything behind the interface |
-| Add external dependencies beyond the provider SDK | vet each dependency carefully -- this is a library |
+| Add external dependencies beyond the provider SDK | vet each dependency carefully, this is a library |
 | Skip tests for "trivial" code paths | **Every** line must be covered |
-| Use `interface{}` instead of `any` | Use `any` -- it's the idiomatic Go 1.18+ alias for `interface{}` |
+| Use `interface{}` instead of `any` | Use `any`, it's the idiomatic Go 1.18+ alias for `interface{}` |
 | Add global state or init-time side effects | Keep providers stateless until `Initialize()` |
 | Introduce reflection | It hurts readability and testability |
-| Use CGO or depend on C libraries | Breaks cross-compilation and portability -- the library must build with `CGO_ENABLED=0` |
+| Use CGO or depend on C libraries | Breaks cross-compilation and portability, the library must build with `CGO_ENABLED=0` |
 | Make the library opinionated about application structure | Notifly sends notifications, nothing more |
 
 ---
@@ -248,7 +248,7 @@ Your new provider must not reduce the overall coverage below **100%**.
 
 Before submitting your PR, go through this checklist:
 
-- [ ] My provider implements only the 4-method interface -- no extra public methods (`Provider`, `Initialize`, `AddSubscriber`, `SendNotification`)
+- [ ] My provider implements only the 4-method interface. No extra public methods (`Provider`, `Initialize`, `AddSubscriber`, `SendNotification`)
 - [ ] All exported types and functions have Go doc comments
 - [ ] The SDK client is wrapped behind an interface for testability
 - [ ] The SDK constructor is a package-level `var` (overridable in tests)
@@ -282,18 +282,18 @@ Every function in `push_notification_<name>.go` must show **100.0%**. The CI pip
 
 All PRs are reviewed for:
 
-1. **No interface bloat** -- does this change force users to write more code?
-2. **No new public API surface** -- unless absolutely necessary
-3. **No leaked abstractions** -- are SDK types hidden behind the interface?
-4. **Thread safety** -- is every subscriber access behind the mutex?
-5. **Error wrapping** -- are all errors wrapped with context using `fmt.Errorf("...: %w", err)`?
-6. **Test quality** -- do tests verify behavior, not just line execution?
+1. **No interface bloat**: does this change force users to write more code?
+2. **No new public API surface**: unless absolutely necessary
+3. **No leaked abstractions**: are SDK types hidden behind the interface?
+4. **Thread safety**: is every subscriber access behind the mutex?
+5. **Error wrapping**: are all errors wrapped with context using `fmt.Errorf("...: %w", err)`?
+6. **Test quality**: do tests verify behavior, not just line execution?
 
 ---
 
 ## Commit Message Convention
 
-This project follows **Conventional Commits** -- a lightweight convention for commit messages.
+This project follows **Conventional Commits**, a lightweight convention for commit messages.
 
 ### Format
 
@@ -318,9 +318,9 @@ This project follows **Conventional Commits** -- a lightweight convention for co
 
 The scope indicates which provider or area the change affects:
 
-- `firebase`, `onesignal`, `sns`, `pusher` -- for provider-specific changes
-- `core` -- for changes to the interface, factory, or shared code
-- `ci` -- for workflow changes
+- `firebase`, `onesignal`, `sns`, `pusher`: for provider-specific changes
+- `core`: for changes to the interface, factory, or shared code
+- `ci`: for workflow changes
 
 ### Examples for this project
 

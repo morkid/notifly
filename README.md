@@ -1,6 +1,6 @@
 <div align="center">
   <h1>notifly</h1>
-  <p><strong>Universal push notification library for Go</strong> -- one interface, multiple providers.</p>
+  <p><strong>Universal push notification library for Go</strong>, one interface, multiple providers.</p>
   <p>
     <a href="https://github.com/morkid/notifly/actions/workflows/ci.yml" title="Code Coverage"><img src="https://img.shields.io/badge/coverage-100%25-brightgreen" alt="100% coverage"></a>
     <a href="https://github.com/morkid/notifly/actions/workflows/ci.yml" title="Code Coverage"><img src="https://github.com/morkid/notifly/actions/workflows/ci.yml/badge.svg?label=test" alt="100% coverage"></a>
@@ -13,24 +13,24 @@
 
 ## Why notifly?
 
-Most push notification libraries lock you into a single provider. **notifly** flips that: you write your notification logic once against a clean interface, and swap providers with a single string -- no rewrites, no lock-in.
+Most push notification libraries lock you into a single provider. **notifly** flips that: you write your notification logic once against a clean interface, and swap providers with a single string, no rewrites, no lock-in.
 
 ```go
 // Firebase today...
 notif := notifly.New("firebase")
 
-// OneSignal tomorrow -- same codebase, one word change
+// OneSignal tomorrow. same codebase, one word change
 notif := notifly.New("onesignal")
 ```
 
 ## Features
 
-- **Provider-agnostic** -- Switch between Firebase, OneSignal, or any future provider without changing your application code
-- **Minimal interface** -- Just four methods: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`
-- **Extensible** -- Register custom providers via `RegisterProvider()`
-- **Broadcast support** -- Pass `nil` subscribers to send to all registered devices
-- **Thread-safe** -- Built with `sync.RWMutex` for concurrent subscriber management
-- **100% test coverage** -- Both providers fully covered
+- **Provider-agnostic**: Switch between Firebase, OneSignal, or any future provider without changing your application code
+- **Minimal interface**: Just four methods: `Provider`, `Initialize`, `AddSubscriber`, `SendNotification`
+- **Extensible**: Register custom providers via `RegisterProvider()`
+- **Broadcast support**: Pass `nil` subscribers to send to all registered devices
+- **Thread-safe**: Built with `sync.RWMutex` for concurrent subscriber management
+- **100% test coverage**: Both providers fully covered
 
 ## Quick Start
 
@@ -104,7 +104,7 @@ err = notif.SendNotification([]string{"carol"}, notifly.PushNotificationData{
 })
 ```
 
-> **Note:** SNS credentials are resolved via the [default AWS credential chain](https://docs.aws.amazon.com/sdk-for-go/v2/developer-guide/configuring-sdk.html) -- environment variables, `~/.aws/credentials`, or IAM roles. No need to pass them in config.
+> **Note:** SNS credentials are resolved via the [default AWS credential chain](https://docs.aws.amazon.com/sdk-for-go/v2/developer-guide/configuring-sdk.html) environment variables, `~/.aws/credentials`, or IAM roles. No need to pass them in config.
 
 ### Pusher Beams
 
@@ -148,7 +148,7 @@ err = notif.SendNotification([]string{"eve"}, notifly.PushNotificationData{
 })
 ```
 
-> **Note:** Knock uses **workflows** -- you define notification templates in the Knock dashboard, and notifly triggers them with recipient IDs and data payload.
+> **Note:** Knock uses **workflows**: you define notification templates in the Knock dashboard, and notifly triggers them with recipient IDs and data payload.
 
 ### Broadcast to all subscribers
 
